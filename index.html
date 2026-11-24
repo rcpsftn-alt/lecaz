@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeCaz' Casino</title>
+  <meta name="description" content="Le casino du serveur Discord LeCaz' — monnaie virtuelle uniquement.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎰</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top hidden" id="top">
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+    <a class="brand" href="#/"><div class="logo">🎰</div><span>LeCaz'</span></a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-r="">Accueil</a>
+      <a href="#/jeux" data-r="jeux">Jeux</a>
+      <a href="#/inventaire" data-r="inventaire">Inventaire</a>
+      <a href="#/classement" data-r="classement">Classement</a>
+      <a href="#/progression" data-r="progression">Progression</a>
+      <a href="#/profil" data-r="profil">Profil</a>
+    </nav>
+    <div class="wallet">
+      <div class="balance num" id="balance">— 🪙</div>
+      <img class="avatar" id="avatar" alt="">
+    </div>
+  </header>
+  <main id="app"></main>
+  <div id="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>
