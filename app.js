@@ -64,6 +64,8 @@ async function boot() {
     const cfg = await fetch("config.json?t=" + Date.now()).then((r) => r.json());
     API = (cfg.api_url || "").replace(/\/$/, "");
   } catch (e) { API = ""; }
+  // servi directement par le bot (ou le serveur de test) : l'API est sur la même adresse
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) API = "";
   try { S.config = await api("/api/config"); } catch (e) {
     app.innerHTML = `<div class="login"><div class="box"><div class="hero">😴</div><h1>Casino fermé</h1>
       <p class="muted">Le bot LeCaz' est éteint pour le moment : le site revient dès qu'il est relancé.</p></div></div>`;
