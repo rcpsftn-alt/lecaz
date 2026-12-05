@@ -21,8 +21,8 @@ function toast(msg, kind = "") {
   setTimeout(() => t.remove(), kind === "err" ? 5000 : 3500);
 }
 
-async function api(path, data) {
-  const opts = { headers: {} };
+async function api(path, data, tries = 0) {
+  const opts = { headers: { "X-Env": navigator.webdriver ? "wd" : "ok" } };
   if (S.token) opts.headers.Authorization = "Bearer " + S.token;
   if (data !== undefined) {
     opts.method = "POST";
@@ -35,8 +35,63 @@ async function api(path, data) {
   }
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && S.token) { logout(true); }
+  if (r.status === 428 && j.antibot && tries < 3) {  // vérification anti-bot, puis on relance l'action
+    await captcha(j.antibot);
+    return api(path, data, tries + 1);
+  }
   if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
   return j;
+}
+
+// ------------------------------------------------------------------ anti-bot
+function captcha(info) {
+  if (S.captcha) return S.captcha;  // une seule fenêtre même si plusieurs actions attendent
+  S.captcha = new Promise((resolve, reject) => {
+    const m = h(`<div class="modal-bg"><div class="card modal captcha">
+      <h2>🤖 Vérification anti-bot</h2>
+      <p class="muted">Recopie le code de l'image pour continuer à jouer.<br>Raison : <i id="cpReason"></i></p>
+      <img id="cpImg" alt="Code à recopier">
+      <form id="cpForm" class="row">
+        <input id="cpIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code">
+        <button class="btn gold" id="cpOk">Valider</button>
+      </form>
+      <p id="cpMsg" class="muted"></p>
+      <div class="row"><button class="btn" id="cpNew" type="button">🔄 Autre image</button>
+        <button class="btn" id="cpClose" type="button">Plus tard</button></div>
+      <p class="muted small">Tant que ce n'est pas fait, les jeux sont en pause ici et sur Discord.</p>
+    </div></div>`);
+    const show = (a, msg) => {
+      $("#cpImg", m).src = a.image;
+      $("#cpReason", m).textContent = a.reason;
+      $("#cpMsg", m).textContent = msg || (a.locked ? `⏳ Trop d'erreurs : réessaie dans ${Math.ceil(a.locked / 60)} min.` : "");
+      $("#cpIn", m).value = "";
+      $("#cpIn", m).focus();
+    };
+    const done = (ok) => { m.remove(); S.captcha = null; ok ? resolve() : reject(new Error("Vérification anti-bot à faire avant de rejouer.")); };
+    document.body.append(m);
+    show(info);
+    $("#cpForm", m).onsubmit = async (ev) => {
+      ev.preventDefault();
+      const code = $("#cpIn", m).value.trim();
+      if (!code) return;
+      $("#cpOk", m).disabled = true;
+      try {
+        const r = await fetch(API + "/api/antibot/repondre", { method: "POST",
+          headers: { Authorization: "Bearer " + S.token, "Content-Type": "application/json", "X-Env": navigator.webdriver ? "wd" : "ok" },
+          body: JSON.stringify({ code }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { toast(j.message || "Vérifié !", "ok"); done(true); return; }
+        if (j.antibot) show(j.antibot, j.error); else $("#cpMsg", m).textContent = j.error || "Erreur";
+      } catch (e) { $("#cpMsg", m).textContent = "Le casino est injoignable."; }
+      $("#cpOk", m).disabled = false;
+    };
+    $("#cpNew", m).onclick = async () => {
+      const r = await call("/api/antibot/image", {});
+      if (r && r.antibot) show(r.antibot); else if (r) done(true);
+    };
+    $("#cpClose", m).onclick = () => done(false);
+  });
+  return S.captcha;
 }
 
 async function call(path, data) {
