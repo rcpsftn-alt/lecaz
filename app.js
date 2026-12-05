@@ -943,7 +943,7 @@ async function pageProgress() {
         <div><b>${esc(x.name)}</b><div class="muted" style="font-size:13px">${esc(x.desc)} • +${coins(x.reward)}</div></div></div>`).join("")}</div></div>`;
   const pb = $("#prest");
   if (pb) pb.onclick = async () => {
-    if (!confirm(`Sacrifier ${coins(p.next_cost)} pour passer prestige ${p.level + 1} ? C'est irréversible.`)) return;
+    if (!confirm(`Sacrifier ${coins(p.next_cost)} pour passer prestige ${p.level + 1} ?\nTon solde, ton inventaire et tes actions repartiront à zéro. C'est irréversible.`)) return;
     const r = await call("/api/prestige", { confirmer: true });
     if (r) { setBalance(r.balance); toast(`🌟 Prestige ${r.level} ! Mise max : ${coins(r.max_bet)}`, "ok"); refreshMe(); pageProgress(); }
   };
