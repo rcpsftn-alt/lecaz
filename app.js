@@ -94,8 +94,12 @@ function captcha(info) {
   return S.captcha;
 }
 
+// Le casino n'accepte qu'une action à la fois : les clics rapides passent l'un après l'autre.
+let actionChain = Promise.resolve();
 async function call(path, data) {
-  try { return await api(path, data); } catch (e) { toast(e.message, "err"); return null; }
+  const run = () => api(path, data);
+  const p = data === undefined ? run() : (actionChain = actionChain.then(run, run));
+  try { return await p; } catch (e) { toast(e.message, "err"); return null; }
 }
 
 function setBalance(n) {
